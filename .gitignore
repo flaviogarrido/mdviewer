@@ -49,3 +49,6 @@ _reversa_refactor/
 _reversa_archive/
 # CLAUDE.md is versioned on purpose: it holds this project's own instructions.
 # If a Reversa (re)install rewrites it, review the diff before committing.
+
+# Executável publicado (convenção dist/)
+dist/

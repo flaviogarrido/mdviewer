@@ -4,9 +4,9 @@
 
 ## Onde paramos
 
-- Branch `chore/claude-md` (a partir de `main` em `11d4306`), ainda sem push nem PR: CLAUDE.md e este arquivo, e depois as correções de janela/links e a atualização de README e CI.
+- Branch `chore/claude-md` (a partir de `main` em `11d4306`), ainda sem push nem PR: CLAUDE.md e este arquivo, correções de janela/links, README e CI, e a convenção `dist/`.
 - Build Release com `-warnaserror` passa sem warnings. **246 testes passando** (`dotnet test MDViewer.slnx -c Release`).
-- Fora dos commits, no disco: a convenção `dist/` (`PublishDir` no `MDViewer.csproj` e `dist/` no `.gitignore`), feita sem commit a pedido do usuário.
+- Convenção `dist/`: `dotnet publish MDViewer/MDViewer.csproj -c Release` (sem profile) grava em `dist/` na raiz, ignorada pelo git. O profile `SingleFile` (CI e releases) continua em `MDViewer/bin/publish/`.
 
 ## O que o app faz hoje
 

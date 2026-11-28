@@ -272,6 +272,12 @@
                                 <TextBlock Text="⋯" FontSize="13"/>
                                 <Button.ContextMenu>
                                     <ContextMenu x:Name="ReversaMenu">
+                                        <!-- Flow export (feature 018): ZIP with the Flow folders and an offline index.html. -->
+                                        <MenuItem Header="_Export flow as ZIP…" x:Name="ExportFlowItem"
+                                                  AutomationProperties.Name="Export flow as ZIP"
+                                                  ToolTipService.ShowOnDisabled="True"
+                                                  Click="ExportFlow_Click"/>
+                                        <Separator/>
                                         <MenuItem Header="_Archive extraction…" x:Name="ArchiveExtractionItem"
                                                   AutomationProperties.Name="Archive extraction"
                                                   ToolTipService.ShowOnDisabled="True"

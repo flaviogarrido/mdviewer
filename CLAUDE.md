@@ -26,7 +26,7 @@ Se o build reclamar que `obj\...\MainWindow.g.cs` "is being used by another proc
 | Entrada | `App.xaml.cs` | Aplica o tema antes da 1ª janela, verifica o runtime WebView2, limpa resíduos de versões antigas (`SettingsService.RemoveObsoleteValues`, `LegacyFileAssociation.Remove`) e cria `MainWindow`. Não há `StartupUri`. |
 | Janela | `MainWindow.xaml(.cs)` (~1700 linhas, dividido em `#region`s) | WebView2, menu/toolbar, abertura de arquivo/pasta, watcher, navegação, mapa/arquivo Reversa, drag&drop, layout do painel, Open in Browser, fullscreen, zoom, tema, atalhos |
 | ViewModels | `ViewModels/` | Lógica sem controles WPF, testável: `FolderViewModel` (raiz, árvore, visões Reversa, seção "Open files", seleção), `NavigationHistory`, `ZoomLevel`, `FullscreenLayout` |
-| Serviços | `Services/` | `MarkdownRenderService` (Markdig → template), `FolderTreeService` (varredura), `Reversa*Service` (o `ReversaStatusService` lê o `state.json` e monta a página Status), `SettingsService` (registro), `ThemeService`/`ThemeApplier`, `BrowserExport`, `FlowNavigator`, `NativeMethods` |
+| Serviços | `Services/` | `MarkdownRenderService` (Markdig → template), `FolderTreeService` (varredura), `Reversa*Service` (o `ReversaStatusService` lê o `state.json` e monta a página Status; o `FlowExportService` gera o ZIP do Flow com o `index.html` offline, a partir de `Assets/flow-export.html`), `SettingsService` (registro), `ThemeService`/`ThemeApplier`, `BrowserExport`, `FlowNavigator`, `NativeMethods` |
 | Modelos | `Models/` | `FileTreeNode` (nó da árvore com INPC; também representa seção/grupo sintéticos), records Reversa |
 | UI/tema | `Themes/Light.xaml`, `Dark.xaml`, `Controls.xaml` | Cores em dicionários trocados em runtime por `ThemeApplier`. Use `DynamicResource`, nunca cor fixa no XAML. |
 | Página | `Assets/template.html` (embutido) + `Assets/mermaid.min.js` (embutido, copiado para `%TEMP%\MDViewer_Assets` a cada início) | |
@@ -49,6 +49,7 @@ Se o build reclamar que `obj\...\MainWindow.g.cs` "is being used by another proc
 **Escrita em disco:**
 - O app é somente leitura em relação à pasta aberta, com uma única exceção: `ReversaArchiveService` (Archive/Restore). Ele só age após confirmação, e as operações são tudo-ou-nada, com journal e rollback.
 - "Open in Browser" grava apenas em `%TEMP%\MDViewer_Browser`, nunca ao lado do documento.
+- "Export flow as ZIP" grava só o ZIP no caminho escolhido pelo usuário (temporário ao lado e move no fim). O `index.html` exportado tem CSP própria com nonce; os dados vão em JSON com `<`/`>` escapados.
 
 **Preferências** (`HKCU\Software\MDViewer`): `LastFolder`, `LastFile`, `TreeOnLeft`, `TreeWidth`, `Theme` (Light/Dark/System). Uma preferência nova vai no `SettingsService`, sempre best-effort (erro de registro é ignorado). Um valor que deixar de ser usado entra em `ObsoleteValues`.
 

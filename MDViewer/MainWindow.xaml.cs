@@ -1204,6 +1204,12 @@ public partial class MainWindow : Window
         ReversaActionsButton.Visibility = Visibility.Visible;
         ReversaActionsButton.IsEnabled = !_archiveOperationRunning;
 
+        var flowCount = project.FlowDocuments.Count;
+        ExportFlowItem.IsEnabled = flowCount > 0 && !_flowExportRunning;
+        ExportFlowItem.ToolTip = _flowExportRunning ? "Export in progress"
+            : flowCount == 0 ? "The flow has no documents"
+            : $"{(flowCount == 1 ? "1 document" : $"{flowCount} documents")} in stage folders, with an index.html to browse them";
+
         var status = project.Archive;
         ArchiveExtractionItem.IsEnabled = status.CanArchive;
         ArchiveExtractionItem.ToolTip = status.CanArchive
@@ -1528,6 +1534,65 @@ public partial class MainWindow : Window
     {
         ApplyTreeLayout(!_treeOnLeft, TreeColumn.ActualWidth);
         SettingsService.TreeOnLeft = _treeOnLeft;
+    }
+
+    #endregion
+
+    #region Flow export
+
+    // Flow export (feature 018): the Flow documents in a ZIP with an offline
+    // index.html. FlowExportService only reads the folder; the one file written
+    // is the ZIP at the place the user picks.
+
+    private bool _flowExportRunning;
+
+    private async void ExportFlow_Click(object sender, RoutedEventArgs e)
+    {
+        if (_flowExportRunning || _folder.Reversa is not { } project || project.FlowDocuments.Count == 0) return;
+
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Export flow as ZIP",
+            Filter = "ZIP archive (*.zip)|*.zip",
+            DefaultExt = ".zip",
+            AddExtension = true,
+            OverwritePrompt = true,
+            FileName = FlowExportService.DefaultFileName(project, DateTime.Now)
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        var zipPath = dialog.FileName;
+
+        _flowExportRunning = true;
+        UpdateReversaActions();
+        StatusLabel.Text = "Exporting flow…";
+        try
+        {
+            var result = await Task.Run(() => FlowExportService.Export(project, zipPath));
+            var summary = result.Documents == 1 ? "1 document" : $"{result.Documents} documents";
+            StatusLabel.Text = $"Flow exported — {summary}";
+
+            var text = new StringBuilder($"Exported {summary}");
+            if (result.Files > 0) text.Append(result.Files == 1 ? " and 1 image" : $" and {result.Files} images");
+            text.Append($" to:\n{zipPath}\n\nExtract the ZIP and open {FlowExportService.IndexFile} to browse it.");
+            if (result.Unreadable > 0)
+                text.Append($"\n\n{result.Unreadable} could not be read and appear as an error page.");
+            text.Append("\n\nShow the file in Explorer?");
+            var answer = MessageBox.Show(this, text.ToString(), "MDViewer — Export flow",
+                MessageBoxButton.YesNo, result.Unreadable > 0 ? MessageBoxImage.Warning : MessageBoxImage.Information);
+            if (answer == MessageBoxResult.Yes)
+                Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{zipPath}\"") { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            StatusLabel.Text = "Flow export failed";
+            MessageBox.Show(this, $"Failed to export the flow:\n{ex.Message}",
+                "MDViewer - Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            _flowExportRunning = false;
+            UpdateReversaActions();
+        }
     }
 
     #endregion

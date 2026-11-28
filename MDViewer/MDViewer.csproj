@@ -28,6 +28,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Assets\template.html" />
     <EmbeddedResource Include="Assets\mermaid.min.js" />
+    <EmbeddedResource Include="Assets\flow-export.html" />
   </ItemGroup>
 
 </Project>

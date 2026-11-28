@@ -25,6 +25,10 @@ public partial class MainWindow : Window
     private readonly ZoomLevel _zoom = new();
     private readonly FullscreenLayout _fullscreen = new();
     private double? _pendingScrollRatio;
+    // Anchor of a link to another document ("other.md#section"): applied on
+    // "render-complete", when the new page exists (before, the script ran on
+    // the page being replaced and nothing scrolled).
+    private string? _pendingAnchor;
     private System.Timers.Timer? _debounceTimer;
     private readonly NavigationHistory _history = new();
 
@@ -74,6 +78,47 @@ public partial class MainWindow : Window
         FolderTreeView.ItemsSource = _folder.Items;
 
         Loaded += MainWindow_Loaded;
+    }
+
+    /// <summary>
+    /// Places the window before it is shown: the XAML size, shrunk to the work
+    /// area of the monitor under the cursor and centered in it (see
+    /// <see cref="WindowPlacement"/>). Runs once the handle exists, so the
+    /// work area (device pixels) can be converted with the window's own DPI.
+    /// </summary>
+    private void Window_SourceInitialized(object? sender, EventArgs e)
+    {
+        var workArea = SystemParameters.WorkArea; // primary monitor, DIPs: the fallback
+        try
+        {
+            if (NativeMethods.GetCursorPos(out var cursor)
+                && NativeMethods.MonitorFromPoint(cursor, NativeMethods.MONITOR_DEFAULTTONEAREST) is var monitor
+                && monitor != IntPtr.Zero)
+            {
+                var info = new NativeMethods.MONITORINFO
+                {
+                    cbSize = System.Runtime.InteropServices.Marshal.SizeOf<NativeMethods.MONITORINFO>()
+                };
+                if (NativeMethods.GetMonitorInfo(monitor, ref info)
+                    && PresentationSource.FromVisual(this)?.CompositionTarget is { } target)
+                {
+                    var fromDevice = target.TransformFromDevice;
+                    var topLeft = fromDevice.Transform(new Point(info.rcWork.Left, info.rcWork.Top));
+                    var bottomRight = fromDevice.Transform(new Point(info.rcWork.Right, info.rcWork.Bottom));
+                    workArea = new Rect(topLeft, bottomRight);
+                }
+            }
+        }
+        catch
+        {
+            // Placement is best-effort; keep the primary work area.
+        }
+
+        var bounds = WindowPlacement.FitAndCenter(workArea, Width, Height);
+        Width = bounds.Width;
+        Height = bounds.Height;
+        Left = bounds.Left;
+        Top = bounds.Top;
     }
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -170,7 +215,17 @@ public partial class MainWindow : Window
                 if (message == "render-complete")
                 {
                     _renderComplete = true;
-                    if (_pendingScrollRatio is double ratio)
+                    if (_pendingAnchor is string anchor)
+                    {
+                        _pendingAnchor = null;
+                        _pendingScrollRatio = null;
+                        // Same escaping as before the move (known gap, see
+                        // docs/estado-atual.md: anchor escaping).
+                        var escaped = anchor.Replace("'", "\\'");
+                        await WebView.ExecuteScriptAsync(
+                            $"document.getElementById('{escaped}')?.scrollIntoView()");
+                    }
+                    else if (_pendingScrollRatio is double ratio)
                     {
                         _pendingScrollRatio = null;
                         var ratioStr = ratio.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -311,9 +366,11 @@ public partial class MainWindow : Window
         ZoomResetButton.IsEnabled = enabled;
     }
 
-    public async Task OpenMarkdownFile(string filePath)
+    /// <param name="anchor">Element id to scroll to once the page is rendered.</param>
+    public async Task OpenMarkdownFile(string filePath, string? anchor = null)
     {
         if (!_webViewReady) return;
+        _pendingAnchor = anchor;
 
         try
         {
@@ -491,33 +548,27 @@ public partial class MainWindow : Window
         var currentDir = Path.GetDirectoryName(_currentFilePath);
         if (currentDir == null) return;
 
-        // Separate any fragment (e.g. "file.md#section")
-        string? anchor = null;
-        var hashIndex = href.IndexOf('#');
-        if (hashIndex >= 0)
-        {
-            anchor = href[(hashIndex + 1)..];
-            href = href[..hashIndex];
-        }
+        // Split off any fragment ("file.md#section") and decode "%20" & co.
+        var link = DocumentLink.Parse(href);
 
         // If only an anchor was provided, there's no file to navigate to
-        if (string.IsNullOrEmpty(href)) return;
+        if (string.IsNullOrEmpty(link.RawPath)) return;
 
-        var targetPath = Path.GetFullPath(Path.Combine(currentDir, href));
+        var targetPath = Path.GetFullPath(Path.Combine(currentDir, link.Path));
+        // A file whose name really contains "%20" is still found.
+        if (!File.Exists(targetPath) && link.RawPath != link.Path)
+        {
+            var rawTarget = Path.GetFullPath(Path.Combine(currentDir, link.RawPath));
+            if (File.Exists(rawTarget)) targetPath = rawTarget;
+        }
         var ext = Path.GetExtension(targetPath).ToLowerInvariant();
 
         if ((ext is ".md" or ".markdown") && File.Exists(targetPath))
         {
             PushHistory();
-            // Targets outside the tree join the "Open files" section.
-            await OpenStandaloneFile(targetPath);
-
-            if (!string.IsNullOrEmpty(anchor))
-            {
-                var escaped = anchor.Replace("'", "\\'");
-                await WebView.CoreWebView2.ExecuteScriptAsync(
-                    $"document.getElementById('{escaped}')?.scrollIntoView({{behavior:'smooth'}})");
-            }
+            // Targets outside the tree join the "Open files" section; the
+            // anchor is applied when the new page reports "render-complete".
+            await OpenStandaloneFile(targetPath, link.Anchor);
         }
         else if (File.Exists(targetPath))
         {
@@ -697,9 +748,9 @@ public partial class MainWindow : Window
     /// selected in the tree); any other file is added to the "Open files"
     /// section and shown, keeping the root folder.
     /// </summary>
-    private async Task OpenStandaloneFile(string filePath)
+    private async Task OpenStandaloneFile(string filePath, string? anchor = null)
     {
-        await OpenMarkdownFile(_folder.TrackOpenedFile(filePath));
+        await OpenMarkdownFile(_folder.TrackOpenedFile(filePath), anchor);
     }
 
     private async Task RefreshFolderTree()
@@ -762,6 +813,7 @@ public partial class MainWindow : Window
         _currentFilePath = null;
         UpdateOpenInBrowser();
         _pendingScrollRatio = null;
+        _pendingAnchor = null;
         _fileWatcher?.Dispose();
         _fileWatcher = null;
         _debounceTimer?.Dispose();
@@ -910,6 +962,7 @@ public partial class MainWindow : Window
         _currentFilePath = null;
         UpdateOpenInBrowser();
         _pendingScrollRatio = scrollRatio;
+        _pendingAnchor = null;
         _fileWatcher?.Dispose();
         _fileWatcher = null;
         _debounceTimer?.Dispose();

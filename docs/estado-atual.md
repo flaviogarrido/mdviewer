@@ -4,15 +4,15 @@
 
 ## Onde paramos
 
-- Branch `main` em `11d4306` (merge do PR #3), sincronizada com `origin/main` e sem alterações pendentes.
-- Build Release com `-warnaserror` passa sem warnings. **236 testes passando** (`dotnet test MDViewer.slnx -c Release`).
-- Nenhuma feature em andamento. A próxima tarefa ainda não foi definida.
+- Branch `chore/claude-md` (a partir de `main` em `11d4306`), ainda sem push nem PR: CLAUDE.md e este arquivo, e depois as correções de janela/links e a atualização de README e CI.
+- Build Release com `-warnaserror` passa sem warnings. **246 testes passando** (`dotnet test MDViewer.slnx -c Release`).
+- Fora dos commits, no disco: a convenção `dist/` (`PublishDir` no `MDViewer.csproj` e `dist/` no `.gitignore`), feita sem commit a pedido do usuário.
 
 ## O que o app faz hoje
 
 | Área | Comportamento |
 |---|---|
-| Início | Sem diálogo. Reabre a última pasta e o último arquivo. Sem nada a restaurar, mostra a página de boas-vindas. Uma pasta ou arquivo na linha de comando tem prioridade: um arquivo dentro da última pasta mantém essa pasta; fora dela, abre a pasta do próprio arquivo. |
+| Início | A janela abre centralizada na área útil do monitor sob o cursor, reduzida para caber nela (antes passava da borda em telas com menos de 900 DIPs de altura). Sem diálogo. Reabre a última pasta e o último arquivo. Sem nada a restaurar, mostra a página de boas-vindas. Uma pasta ou arquivo na linha de comando tem prioridade: um arquivo dentro da última pasta mantém essa pasta; fora dela, abre a pasta do próprio arquivo. |
 | Pasta | File > Open Folder (`Ctrl+O`). A árvore é montada do zero e abre o 1º arquivo dela. `F5` / ⟳ atualiza a árvore. Também é possível arrastar uma pasta ou arquivo para a janela ou para o documento. |
 | Arquivo avulso | File > Open File (`Ctrl+Shift+O`). Um arquivo fora da raiz entra na seção sintética **"Open files"** da árvore. |
 | Painel | Fica à direita por padrão. **⇄** troca o lado e a divisória ajusta a largura (lado e largura são persistidos). |
@@ -37,11 +37,8 @@ Os números de feature (001, 005, 010–016) e as siglas D-xx/RN-xx vêm dos art
 
 ## Pendências e ideias conhecidas
 
-- [ ] **`README.md` desatualizado.** Ainda fala em Open file com `Ctrl+O`, Print, Export PDF e associação de arquivo, e não cita pastas, Reversa, tema, fullscreen nem Open in Browser.
-- [ ] **CI ainda usa `dotnet-quality: preview`.** Não é mais necessário, porque o .NET 10 já é GA.
 - [ ] O `MainWindow.xaml.cs` continua grande (~1700 linhas). Candidatos a extração: mapa Reversa, archive e layout/fullscreen.
-- [ ] **Bug: âncora em outro arquivo** (`outro.md#secao`). Em `HandleLinkNavigation`, o `scrollIntoView` roda logo após o `NavigateToString`, antes de a página nova carregar, então a rolagem não acontece. Correção: guardar a âncora e aplicá-la ao receber `render-complete`, como já é feito com `_pendingScrollRatio`.
-- [ ] **Bug: links com `%20` e outros caracteres codificados.** O `href` não passa por `Uri.UnescapeDataString` antes do `Path.Combine`/`File.Exists`, então `meu%20arquivo.md` não abre.
+- [ ] **Segurança, despriorizado (corrigir só com pedido explícito do usuário): escape da âncora.** No handler de `render-complete`, a âncora entra numa string JS com `Replace("'", "\\'")`, que não escapa a barra invertida. Como o HTML bruto do Markdown está liberado, um `<a href="outro.md#\';código;//">` fecha a string e roda JS via `ExecuteScriptAsync`, que não passa pelo CSP. Abrir arquivos não-Markdown continua pedindo confirmação. Correção: montar com `JsonSerializer.Serialize(anchor)` e acrescentar o caso em `testdata/seguranca/`. Por isso o `DocumentLink` **não decodifica a âncora** (`%5C` viraria `\`, e um link Markdown comum passaria a explorar a falha). Âncoras com caracteres codificados (ex.: acentos) só vão funcionar depois dessa correção.
 - [ ] A árvore não se atualiza sozinha quando arquivos são criados ou apagados na pasta (só via `F5`).
 
 ## Ambiente desta máquina

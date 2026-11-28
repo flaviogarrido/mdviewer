@@ -1,6 +1,6 @@
 # MDViewer
 
-A lightweight desktop application for viewing Markdown files with full **Mermaid diagram** support. Built with WPF and .NET 10.
+A lightweight Windows viewer for folders of Markdown files, with full **Mermaid diagram** support. Built with WPF, .NET 10 and WebView2.
 
 ![Platform](https://img.shields.io/badge/platform-Windows-blue)
 ![.NET](https://img.shields.io/badge/.NET-10.0-purple)
@@ -8,66 +8,66 @@ A lightweight desktop application for viewing Markdown files with full **Mermaid
 
 ## Features
 
-- **Markdown Rendering** — Full CommonMark support plus tables, task lists, emoji, auto-links, and more via [Markdig](https://github.com/xoofx/markdig)
-- **Mermaid Diagrams** — Flowcharts, sequence diagrams, pie charts, Gantt charts, and all Mermaid diagram types rendered inline
-- **8.5 × 11 Page Layout** — Document displayed in a print-ready page format with white page on a neutral background
-- **Zoom Controls** — Zoom in/out from 25% to 500% with keyboard shortcuts
-- **Print Support** — Print rendered documents directly via the system print dialog
-- **Export to PDF** — Export the rendered document (including all diagrams and images) to a PDF file
-- **System Theme** — Automatically follows Windows light/dark theme setting
-- **File Association** — Register as the default `.md` file handler to open files with a double-click
-- **Auto-Reload** — Automatically re-renders when the open file changes on disk
-- **Single-File Deployment** — Publish as a single self-contained EXE
-
-## Screenshots
-
-*Open a Markdown file with Mermaid diagrams rendered inline on an 8.5×11 page.*
+- **Folder mode**: open a folder and browse its Markdown files (`.md`, `.markdown`) and subfolders in a tree panel. Selecting a file shows it right away. Folders without Markdown are hidden, and dependency/build folders (`node_modules`, `bin`, `obj`, `.git`...) are skipped.
+- **Picks up where you left off**: on startup the last folder and the last file are reopened. A folder or file passed on the command line takes precedence.
+- **Markdown rendering**: CommonMark plus tables, task lists, emoji, auto-links and more, via [Markdig](https://github.com/xoofx/markdig).
+- **Mermaid diagrams**: every Mermaid diagram type is rendered inline.
+- **Links between documents**: a link to another `.md` file opens it in the viewer (`Alt+←` goes back). Web links open in the default browser. Other local files open only after a confirmation.
+- **Auto-reload**: the open file is re-rendered when it changes on disk, keeping the scroll position.
+- **Themes**: Light, Dark, or follow the Windows setting. The window, the title bar and the page all follow the theme.
+- **Zoom**: 25% to 500%.
+- **Fullscreen** reading mode.
+- **Open in Browser**: shows the rendered document in the default browser.
+- **Reversa projects**: a folder with `.reversa/state.json` gains the Skills, Flow and Map views, a "next command" guide, and Archive/Restore of the extraction.
+- **Locked-down page**: a Content Security Policy blocks scripts embedded in documents, and Mermaid runs in strict mode.
 
 ## Getting Started
 
 ### Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) or later
-- [WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) (included with Windows 11; install separately on Windows 10)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- [WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) (included with Windows 11; install it separately on Windows 10)
 
-### Build & Run
-
-```bash
-cd MDViewer
-dotnet run
-```
-
-To open a specific file:
+### Build, test & run
 
 ```bash
-dotnet run -- "path\to\your\file.md"
+dotnet build MDViewer.slnx -c Release -warnaserror
+dotnet test MDViewer.slnx -c Release --no-build
+dotnet run --project MDViewer
 ```
 
-### Publish as Single-File EXE
+To open a specific folder or file:
 
 ```bash
-cd MDViewer
-dotnet publish -p:PublishProfile=SingleFile
+dotnet run --project MDViewer -- "path\to\folder-or-file"
 ```
 
-The output will be in `bin\publish\`. The resulting `MDViewer.exe` is a fully self-contained executable — no .NET runtime installation needed on the target machine.
+### Publish as a single-file EXE
+
+```bash
+dotnet publish MDViewer/MDViewer.csproj -p:PublishProfile=SingleFile
+```
+
+The output is `MDViewer\bin\publish\MDViewer.exe`, a self-contained executable (win-x64) that needs no .NET runtime on the target machine. Tagged releases (`v*`) publish the same EXE through GitHub Actions.
 
 ## Usage
 
 | Action | Shortcut |
 |--------|----------|
-| Open file | `Ctrl+O` |
-| Print | `Ctrl+P` |
-| Export to PDF | `Ctrl+Shift+S` |
-| Zoom in | `Ctrl+Plus` |
-| Zoom out | `Ctrl+Minus` |
-| Reset zoom | `Ctrl+0` |
+| Open folder | `Ctrl+O` |
+| Open a single file | `Ctrl+Shift+O` |
+| Refresh the tree | `F5` |
+| Back | `Alt+←` |
+| Previous / next step (Reversa Flow view) | `Alt+PgUp` / `Alt+PgDn` |
+| Open in browser | `Ctrl+Shift+B` |
+| Fullscreen | `F11` (`Esc` leaves) |
+| Zoom in / out / reset | `Ctrl+Plus` / `Ctrl+Minus` / `Ctrl+0` |
 
-### Opening Files
+- **Open a folder** with File > Open Folder or by dragging a folder onto the window. The tree is rebuilt and its first file is shown.
+- **Open a single file** with File > Open File or by dragging it onto the window. A file outside the open folder is listed under **Open files** in the tree.
+- **Tree panel**: it sits on the right by default. **⇄** moves it to the other side, and the splitter sets its width. Side and width are remembered.
 
-- **Double-click** a `.md` file (after registering the file association on first launch)
-- **Drag and drop** a file path as a command-line argument
-- **File picker** opens automatically if no file is provided
+Preferences are stored in the registry under `HKCU\Software\MDViewer`.
 
 ### Mermaid Diagrams
 
@@ -88,20 +88,22 @@ All [Mermaid diagram types](https://mermaid.js.org/intro/) are supported: flowch
 ## Project Structure
 
 ```
+MDViewer.slnx                          — Solution (app + tests)
 MDViewer/
-├── MDViewer.csproj                    — Project file (.NET 10, WPF)
-├── App.xaml / App.xaml.cs             — Application entry point
-├── MainWindow.xaml / .cs              — Main UI with WebView2 and toolbar
-├── Services/
-│   ├── MarkdownRenderService.cs       — Markdig Markdown → HTML pipeline
-│   ├── ThemeService.cs                — Windows light/dark theme detection
-│   └── FileAssociationService.cs      — .md file type registry association
+├── App.xaml / App.xaml.cs             — Entry point: theme, WebView2 check, cleanup of old versions
+├── MainWindow.xaml / .cs              — Main window: WebView2, menu/toolbar, tree panel, navigation
+├── RestoreArchiveWindow.xaml / .cs    — Restore dialog for archived Reversa extractions
+├── ViewModels/                        — UI logic without WPF controls (folder, history, zoom, placement...)
+├── Services/                          — Rendering, folder scan, Reversa, settings, theme
+├── Models/                            — Tree nodes and Reversa records
+├── Themes/                            — Light/Dark resource dictionaries and control styles
 ├── Assets/
-│   ├── template.html                  — HTML page template (8.5×11 CSS layout)
+│   ├── template.html                  — HTML page template (CSP, theme, Mermaid bootstrap)
 │   ├── mermaid.min.js                 — Bundled Mermaid.js library
 │   └── app.ico                        — Application icon
 └── Properties/PublishProfiles/
     └── SingleFile.pubxml              — Single-file publish configuration
+MDViewer.Tests/                        — xUnit tests
 ```
 
 ## Technology
@@ -112,6 +114,7 @@ MDViewer/
 | Markdown Parser | [Markdig](https://github.com/xoofx/markdig) |
 | Diagram Renderer | [Mermaid.js](https://mermaid.js.org/) |
 | Browser Control | [WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) |
+| Tests | [xUnit](https://xunit.net/) |
 
 ## License
 

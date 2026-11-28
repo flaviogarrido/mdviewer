@@ -70,4 +70,4 @@ Se o build reclamar que `obj\...\MainWindow.g.cs` "is being used by another proc
 - **Este `CLAUDE.md` é versionado** (o `.gitignore` ainda ignora `.claude/`, por causa do Reversa). Se uma (re)instalação do Reversa reescrever o arquivo, revise o diff e preserve o conteúdo do projeto antes de commitar.
 - O WebView2 é uma janela nativa (problema de "airspace"): controles WPF não ficam por cima dele. Para isso, use a página HTML ou um `Popup`.
 - Os testes usam `UseWPF` e só rodam no Windows.
-- O `README.md` está desatualizado: ainda descreve `Ctrl+O` = abrir arquivo, Print, Export PDF e associação de arquivo, e não menciona pastas nem Reversa. Atualize quando mexer em funcionalidades.
+- O `README.md` descreve as funções e os atalhos para o usuário. Atualize-o quando mexer em funcionalidades.

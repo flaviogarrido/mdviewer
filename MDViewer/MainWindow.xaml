@@ -235,7 +235,8 @@
                 <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource ChromeBorder}" BorderThickness="0,0,0,1" Padding="6,4">
                     <DockPanel>
                         <!-- View selector, only for folders with Reversa installed -->
-                        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,4,0,0"
+                        <!-- WrapPanel: in a narrow panel the page buttons go to a second line instead of being cut. -->
+                        <WrapPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,4,0,0"
                                     x:Name="ViewSelector" Visibility="Collapsed"
                                     AutomationProperties.Name="Tree view">
                             <RadioButton Style="{StaticResource ViewToggle}" Content="Files" Tag="Files"
@@ -248,14 +249,19 @@
                                          x:Name="ViewFlowButton" Checked="ViewToggle_Checked"
                                          AutomationProperties.Name="View: Flow"
                                          ToolTip="Reversa documents in software engineering order"/>
-                            <!-- Reversa map (feature 013): a page in the document area,
-                                 not a tree view, so it is a button and not a fourth toggle. -->
-                            <Button Style="{StaticResource ToolbarButton}" x:Name="MapButton"
+                            <!-- Reversa status (feature 017) and map (feature 013): pages in the
+                                 document area, not tree views, so they are buttons and not toggles. -->
+                            <Button Style="{StaticResource ToolbarButton}" x:Name="StatusButton"
                                     MinWidth="0" Height="22" Padding="10,0" Margin="6,0,0,0" FontSize="12"
+                                    Content="Status" Click="Status_Click"
+                                    ToolTip="Reversa status: phases, checkpoints, modules and settings from .reversa/state.json"
+                                    AutomationProperties.Name="Reversa status"/>
+                            <Button Style="{StaticResource ToolbarButton}" x:Name="MapButton"
+                                    MinWidth="0" Height="22" Padding="10,0" Margin="4,0,0,0" FontSize="12"
                                     Content="Map" Click="Map_Click"
                                     ToolTip="Reversa map: the scenarios, their commands and where this project stands"
                                     AutomationProperties.Name="Reversa map"/>
-                        </StackPanel>
+                        </WrapPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                             <!-- Reversa actions (feature 011), only for Reversa folders.
                                  Same pattern as the Theme button: the click opens the menu. -->

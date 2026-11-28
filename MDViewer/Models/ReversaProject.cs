@@ -24,8 +24,9 @@ public sealed class ReversaProject
         string rootPath, string? version, string outputFolder, string forwardFolder,
         string? activeFeatureDir, FolderTree skills, int skillCount,
         FolderTree flow, IReadOnlyList<string> flowDocuments, ArchiveStatus? archive = null,
-        ReversaGuide? guide = null, ReversaMap? map = null)
+        ReversaGuide? guide = null, ReversaMap? map = null, ReversaStatus? status = null)
     {
+        Status = status;
         Archive = archive ?? ArchiveStatus.None;
         Guide = guide;
         Map = map;
@@ -70,7 +71,10 @@ public sealed class ReversaProject
     /// <summary>The usage map (feature 013); null only in snapshots built without it.</summary>
     public ReversaMap? Map { get; }
 
+    /// <summary>The state.json status page (feature 017); null only in snapshots built without it.</summary>
+    public ReversaStatus? Status { get; }
+
     /// <summary>The same snapshot with another <see cref="Archive"/> status.</summary>
     public ReversaProject WithArchive(ArchiveStatus archive) =>
-        new(RootPath, Version, OutputFolder, ForwardFolder, ActiveFeatureDir, Skills, SkillCount, Flow, FlowDocuments, archive, Guide, Map);
+        new(RootPath, Version, OutputFolder, ForwardFolder, ActiveFeatureDir, Skills, SkillCount, Flow, FlowDocuments, archive, Guide, Map, Status);
 }

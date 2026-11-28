@@ -1,7 +1,7 @@
 # CLAUDE.md — MDViewer
 
 Visualizador de Markdown + Mermaid para Windows: WPF, .NET 10 (`net10.0-windows`), WebView2.
-O usuário abre uma **pasta**; um painel com treeview (direita por padrão, pode ir para a esquerda) lista os `.md`/`.markdown` e as subpastas. Selecionar um arquivo o exibe. Se a pasta tiver o framework **Reversa** (`.reversa/state.json`), aparecem as visões Skills, Flow e Map, o guia "próximo comando" e as ações de arquivar/restaurar a extração.
+O usuário abre uma **pasta**; um painel com treeview (direita por padrão, pode ir para a esquerda) lista os `.md`/`.markdown` e as subpastas. Selecionar um arquivo o exibe. Se a pasta tiver o framework **Reversa** (`.reversa/state.json`), aparecem as visões Skills e Flow, as páginas Status e Map, o guia "próximo comando" e as ações de arquivar/restaurar a extração.
 
 Estado atual do trabalho, pendências e histórico recente: **[docs/estado-atual.md](docs/estado-atual.md)**. Leia antes de começar uma tarefa.
 
@@ -26,7 +26,7 @@ Se o build reclamar que `obj\...\MainWindow.g.cs` "is being used by another proc
 | Entrada | `App.xaml.cs` | Aplica o tema antes da 1ª janela, verifica o runtime WebView2, limpa resíduos de versões antigas (`SettingsService.RemoveObsoleteValues`, `LegacyFileAssociation.Remove`) e cria `MainWindow`. Não há `StartupUri`. |
 | Janela | `MainWindow.xaml(.cs)` (~1700 linhas, dividido em `#region`s) | WebView2, menu/toolbar, abertura de arquivo/pasta, watcher, navegação, mapa/arquivo Reversa, drag&drop, layout do painel, Open in Browser, fullscreen, zoom, tema, atalhos |
 | ViewModels | `ViewModels/` | Lógica sem controles WPF, testável: `FolderViewModel` (raiz, árvore, visões Reversa, seção "Open files", seleção), `NavigationHistory`, `ZoomLevel`, `FullscreenLayout` |
-| Serviços | `Services/` | `MarkdownRenderService` (Markdig → template), `FolderTreeService` (varredura), `Reversa*Service`, `SettingsService` (registro), `ThemeService`/`ThemeApplier`, `BrowserExport`, `FlowNavigator`, `NativeMethods` |
+| Serviços | `Services/` | `MarkdownRenderService` (Markdig → template), `FolderTreeService` (varredura), `Reversa*Service` (o `ReversaStatusService` lê o `state.json` e monta a página Status), `SettingsService` (registro), `ThemeService`/`ThemeApplier`, `BrowserExport`, `FlowNavigator`, `NativeMethods` |
 | Modelos | `Models/` | `FileTreeNode` (nó da árvore com INPC; também representa seção/grupo sintéticos), records Reversa |
 | UI/tema | `Themes/Light.xaml`, `Dark.xaml`, `Controls.xaml` | Cores em dicionários trocados em runtime por `ThemeApplier`. Use `DynamicResource`, nunca cor fixa no XAML. |
 | Página | `Assets/template.html` (embutido) + `Assets/mermaid.min.js` (embutido, copiado para `%TEMP%\MDViewer_Assets` a cada início) | |
@@ -36,7 +36,7 @@ Se o build reclamar que `obj\...\MainWindow.g.cs` "is being used by another proc
 - Virtual hosts: `assets.local` serve o mermaid; `mddoc.local` serve a pasta do documento, para as imagens relativas.
 - Mensagens da página (`postMessage`):
   - `"render-complete"`: o Mermaid terminou; o host restaura a posição de rolagem.
-  - JSON `{type: navigate|flow|skill|copy}`: tratadas em `InitializeWebView`.
+  - JSON `{type: navigate|flow|skill|copy|doc}`: tratadas em `InitializeWebView`. As páginas do app (Map, Status) mandam só um nome ou índice; o caminho aberto e o texto copiado vêm do modelo.
 
 **Segurança (não regredir):**
 - O template usa CSP com nonce por render. Scripts e handlers inline dos documentos ficam bloqueados.

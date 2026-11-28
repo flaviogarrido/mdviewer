@@ -288,7 +288,8 @@ public static class ReversaMapService
             _ => "<span class=\"rv-mark\" aria-hidden=\"true\"></span>"
         });
 
-    private static void AppendCommand(StringBuilder html, MapStep step)
+    /// <summary>A command with its open-skill and copy links; also used by the status page (feature 017).</summary>
+    internal static void AppendCommand(StringBuilder html, MapStep step)
     {
         var command = Encode(step.Command);
         var skill = Encode(step.Skill);

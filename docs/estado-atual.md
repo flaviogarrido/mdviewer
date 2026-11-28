@@ -4,8 +4,8 @@
 
 ## Onde paramos
 
-- Branch `chore/claude-md` (a partir de `main` em `11d4306`), ainda sem push nem PR: CLAUDE.md e este arquivo, correções de janela/links, README e CI, e a convenção `dist/`.
-- Build Release com `-warnaserror` passa sem warnings. **246 testes passando** (`dotnet test MDViewer.slnx -c Release`).
+- Branch `feature/reversa-status` (a partir de `main` em `11d4306`), com PR aberto para `main`: CLAUDE.md e este arquivo, correções de janela/links, README e CI, convenção `dist/` e a página Status do Reversa (feature 017).
+- Build Release com `-warnaserror` passa sem warnings. **267 testes passando** (`dotnet test MDViewer.slnx -c Release`).
 - Convenção `dist/`: `dotnet publish MDViewer/MDViewer.csproj -c Release` (sem profile) grava em `dist/` na raiz, ignorada pelo git. O profile `SingleFile` (CI e releases) continua em `MDViewer/bin/publish/`.
 
 ## O que o app faz hoje
@@ -20,7 +20,7 @@
 | Recarga | Um watcher no arquivo aberto re-renderiza e preserva a rolagem. Um arquivo apagado ou renomeado leva ao placeholder "No file selected". |
 | Visual | Zoom de 25–500% (`Ctrl +/-/0`). Fullscreen `F11` (`Esc` sai; só layout, não é persistido). Tema Light/Dark/System pelo seletor da toolbar; a UI WPF, a barra de título e a página seguem o tema. |
 | Open in Browser | `Ctrl+Shift+B`: grava o render em `%TEMP%\MDViewer_Browser` e abre no navegador padrão. |
-| Reversa | Pasta com `.reversa/state.json` ganha as visões **Files / Skills / Flow / Map**: Flow tem Prev/Next (`Alt+PgUp/PgDn`) e um rodapé na página; Map mostra os 8 cenários com os comandos. Há também um guia "onde estou / próximo comando" com botão Copy, e Archive/Restore da extração em `_reversa_archive/`. As tabelas estão fixas para **Reversa 1.3.6**. |
+| Reversa | Pasta com `.reversa/state.json` ganha as visões **Files / Skills / Flow** e as páginas **Status / Map**. Status (feature 017) mostra o `state.json` organizado: situação geral, KPIs, pipeline das 5 fases, checkpoints por agente com os arquivos (abrem no viewer; pastas, padrões e ausentes sinalizados), módulos, configuração e instalação; chaves desconhecidas aparecem em "Other values". Além disso, Flow tem Prev/Next (`Alt+PgUp/PgDn`) e um rodapé na página; Map mostra os 8 cenários com os comandos. Há também um guia "onde estou / próximo comando" com botão Copy, e Archive/Restore da extração em `_reversa_archive/`. As tabelas estão fixas para **Reversa 1.3.6**. |
 | Removido | Impressão, export PDF/HTML e associação de arquivo `.md`. Na inicialização, o app remove do registro o que versões antigas deixaram. |
 
 ## Histórico recente (mais novo primeiro)
@@ -33,12 +33,13 @@
 | `5de3941` | Suporte a pastas: treeview, última pasta/arquivo, Open Folder |
 | anteriores | Export unificado, navegação por links, rolagem preservada na recarga, correção de imagens relativas |
 
-Os números de feature (001, 005, 010–016) e as siglas D-xx/RN-xx vêm dos artefatos Reversa do próprio projeto (`_reversa_forward/`, `_reversa_sdd/`...). Esses artefatos estão no `.gitignore` e **não estavam no disco** nesta data.
+Os números de feature (001, 005, 010–017) e as siglas D-xx/RN-xx vêm dos artefatos Reversa do próprio projeto (`_reversa_forward/`, `_reversa_sdd/`...). Esses artefatos estão no `.gitignore` e **não estavam no disco** nesta data.
 
 ## Pendências e ideias conhecidas
 
 - [ ] O `MainWindow.xaml.cs` continua grande (~1700 linhas). Candidatos a extração: mapa Reversa, archive e layout/fullscreen.
 - [ ] **Segurança, despriorizado (corrigir só com pedido explícito do usuário): escape da âncora.** No handler de `render-complete`, a âncora entra numa string JS com `Replace("'", "\\'")`, que não escapa a barra invertida. Como o HTML bruto do Markdown está liberado, um `<a href="outro.md#\';código;//">` fecha a string e roda JS via `ExecuteScriptAsync`, que não passa pelo CSP. Abrir arquivos não-Markdown continua pedindo confirmação. Correção: montar com `JsonSerializer.Serialize(anchor)` e acrescentar o caso em `testdata/seguranca/`. Por isso o `DocumentLink` **não decodifica a âncora** (`%5C` viraria `\`, e um link Markdown comum passaria a explorar a falha). Âncoras com caracteres codificados (ex.: acentos) só vão funcionar depois dessa correção.
+- [ ] **Guia diz "Discovery in progress" com as 5 fases concluídas** (ex.: ElektroCar). O `ReversaGuideService` considera tarefa `[ ]` aberta no `plan.md` como extração inacabada, inclusive as da seção opcional "Agentes Independentes". A página Status mostra "Discovery complete" (pelo `state.json`) e rotula o bloco do guia como "Guide suggestion". Decidir se o guia deve ignorar essa seção.
 - [ ] A árvore não se atualiza sozinha quando arquivos são criados ou apagados na pasta (só via `F5`).
 
 ## Ambiente desta máquina

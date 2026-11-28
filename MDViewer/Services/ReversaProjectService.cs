@@ -60,7 +60,8 @@ public static class ReversaProjectService
             .ToList();
 
         return new ReversaProject(root, version, outputFolder, forwardFolder, activeFeatureDir,
-            skills, skillCount, flow, flowDocuments, guide: guide, map: map);
+            skills, skillCount, flow, flowDocuments, guide: guide, map: map,
+            status: ReversaStatusService.Read(root));
     }
 
     #region state.json / active-requirements.json

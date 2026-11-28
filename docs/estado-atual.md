@@ -4,8 +4,9 @@
 
 ## Onde paramos
 
-- Branch `feature/reversa-status` (a partir de `main` em `11d4306`), com PR aberto para `main`: CLAUDE.md e este arquivo, correções de janela/links, README e CI, convenção `dist/` e a página Status do Reversa (feature 017).
-- Build Release com `-warnaserror` passa sem warnings. **267 testes passando** (`dotnet test MDViewer.slnx -c Release`).
+- `main` em `9950a3f`: PR #4 mergeado (CLAUDE.md e este arquivo, correções de janela/links, README e CI, convenção `dist/` e a página Status do Reversa, feature 017).
+- Branch `feature/reversa-flow-export` (a partir de `feature/reversa-status`): exportação do Flow em ZIP (feature 018). PR #5 para `main`.
+- Build Release com `-warnaserror` passa sem warnings. **290 testes passando** (`dotnet test MDViewer.slnx -c Release`).
 - Convenção `dist/`: `dotnet publish MDViewer/MDViewer.csproj -c Release` (sem profile) grava em `dist/` na raiz, ignorada pelo git. O profile `SingleFile` (CI e releases) continua em `MDViewer/bin/publish/`.
 
 ## O que o app faz hoje
@@ -20,7 +21,7 @@
 | Recarga | Um watcher no arquivo aberto re-renderiza e preserva a rolagem. Um arquivo apagado ou renomeado leva ao placeholder "No file selected". |
 | Visual | Zoom de 25–500% (`Ctrl +/-/0`). Fullscreen `F11` (`Esc` sai; só layout, não é persistido). Tema Light/Dark/System pelo seletor da toolbar; a UI WPF, a barra de título e a página seguem o tema. |
 | Open in Browser | `Ctrl+Shift+B`: grava o render em `%TEMP%\MDViewer_Browser` e abre no navegador padrão. |
-| Reversa | Pasta com `.reversa/state.json` ganha as visões **Files / Skills / Flow** e as páginas **Status / Map**. Status (feature 017) mostra o `state.json` organizado: situação geral, KPIs, pipeline das 5 fases, checkpoints por agente com os arquivos (abrem no viewer; pastas, padrões e ausentes sinalizados), módulos, configuração e instalação; chaves desconhecidas aparecem em "Other values". Além disso, Flow tem Prev/Next (`Alt+PgUp/PgDn`) e um rodapé na página; Map mostra os 8 cenários com os comandos. Há também um guia "onde estou / próximo comando" com botão Copy, e Archive/Restore da extração em `_reversa_archive/`. As tabelas estão fixas para **Reversa 1.3.6**. |
+| Reversa | Pasta com `.reversa/state.json` ganha as visões **Files / Skills / Flow** e as páginas **Status / Map**. Status (feature 017) mostra o `state.json` organizado: situação geral, KPIs, pipeline das 5 fases, checkpoints por agente com os arquivos (abrem no viewer; pastas, padrões e ausentes sinalizados), módulos, configuração e instalação; chaves desconhecidas aparecem em "Other values". Além disso, Flow tem Prev/Next (`Alt+PgUp/PgDn`) e um rodapé na página; Map mostra os 8 cenários com os comandos. Há também um guia "onde estou / próximo comando" com botão Copy, e Archive/Restore da extração em `_reversa_archive/`. "Export flow as ZIP" (menu ⋯, feature 018) gera `docs/NN-etapa/...` com os `.md` originais, `assets/` (mermaid e imagens referenciadas dentro da pasta) e um `index.html` offline (árvore, busca, anterior/próximo, tema); links entre documentos exportados viram rotas `#/caminho[::âncora]` e os demais links locais ficam marcados como "not included". As tabelas estão fixas para **Reversa 1.3.6**. |
 | Removido | Impressão, export PDF/HTML e associação de arquivo `.md`. Na inicialização, o app remove do registro o que versões antigas deixaram. |
 
 ## Histórico recente (mais novo primeiro)
@@ -33,7 +34,7 @@
 | `5de3941` | Suporte a pastas: treeview, última pasta/arquivo, Open Folder |
 | anteriores | Export unificado, navegação por links, rolagem preservada na recarga, correção de imagens relativas |
 
-Os números de feature (001, 005, 010–017) e as siglas D-xx/RN-xx vêm dos artefatos Reversa do próprio projeto (`_reversa_forward/`, `_reversa_sdd/`...). Esses artefatos estão no `.gitignore` e **não estavam no disco** nesta data.
+Os números de feature (001, 005, 010–018) e as siglas D-xx/RN-xx vêm dos artefatos Reversa do próprio projeto (`_reversa_forward/`, `_reversa_sdd/`...). Esses artefatos estão no `.gitignore` e **não estavam no disco** nesta data.
 
 ## Pendências e ideias conhecidas
 

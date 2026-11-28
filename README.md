@@ -18,7 +18,7 @@ A lightweight Windows viewer for folders of Markdown files, with full **Mermaid 
 - **Zoom**: 25% to 500%.
 - **Fullscreen** reading mode.
 - **Open in Browser**: shows the rendered document in the default browser.
-- **Reversa projects**: a folder with `.reversa/state.json` gains the Skills and Flow views, the **Status** page (the state laid out: overall progress, discovery pipeline, agent checkpoints with their outputs, modules, settings and installation), the **Map** of scenarios and commands, a "next command" guide, and Archive/Restore of the extraction.
+- **Reversa projects**: a folder with `.reversa/state.json` gains the Skills and Flow views, the **Status** page (the state laid out: overall progress, discovery pipeline, agent checkpoints with their outputs, modules, settings and installation), the **Map** of scenarios and commands, a "next command" guide, Archive/Restore of the extraction, and **Export flow as ZIP** (in the "⋯" menu): the Flow documents in one folder per stage, plus an `index.html` that browses them offline — tree, search, previous/next, Mermaid diagrams, light/dark theme. Links between exported documents keep working and images in the folder are included.
 - **Locked-down page**: a Content Security Policy blocks scripts embedded in documents, and Mermaid runs in strict mode.
 
 ## Getting Started

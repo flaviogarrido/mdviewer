@@ -10,6 +10,8 @@
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <AssemblyTitle>MDViewer</AssemblyTitle>
     <Description>A simple Markdown viewer with Mermaid diagram support</Description>
+    <!-- Convenção dos projetos: o executável publicado fica em dist/ na raiz do repositório, fora do git. -->
+    <PublishDir>$(MSBuildThisFileDirectory)..\dist\</PublishDir>
   </PropertyGroup>
 
   <!-- Exact versions: a floating range ("0.*") made every build pick whatever
